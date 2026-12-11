@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NewsBot 2.0 Intelligence System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>NewsBot 2.0 Intelligence System</h1>
+        <p>Enterprise NLP Platform: Classification, Topic Discovery, Multilingual Translation &amp; Conversational AI</p>
+        {% if metrics and metrics.classifier_test_accuracy %}
+        <span class="model-pill">Active Classifier Test Accuracy: {{ (metrics.classifier_test_accuracy * 100) | round(2) }}%</span>
+        {% endif %}
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+            <div class="flash-message flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <main>
+        <!-- Single & Multilingual Article Analysis -->
+        <section class="card-panel">
+            <h2>1. Deep Article Intelligence (Any Language)</h2>
+            <p class="subtitle">Paste an English or non-English news article to classify, translate, summarize, extract entities/relationships, and score sentiment.</p>
+            <form action="/analyze" method="POST" id="analysisForm">
+                <div class="form-group">
+                    <label for="text">Article Text:</label>
+                    <textarea name="text" id="text" placeholder="Paste news article content here (English, Spanish, French, Swahili, etc.)..." required minlength="15"></textarea>
+                    <div class="form-footer">
+                        <div>
+                            <label for="summary_type" class="inline-label">Summary Depth:</label>
+                            <select name="summary_type" id="summary_type">
+                                <option value="brief">Brief (2 sentences)</option>
+                                <option value="balanced" selected>Balanced (3 sentences)</option>
+                                <option value="detailed">Detailed (5 sentences)</option>
+                            </select>
+                        </div>
+                        <span class="char-counter"><span id="charCount">0</span> characters</span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" id="analyzeBtn">
+                    <span class="btn-text">Analyze Article</span>
+                    <span class="btn-loading" style="display:none;">Running NLP Pipeline...</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- Conversational Corpus Explorer -->
+        <section class="card-panel">
+            <h2>2. Conversational News Explorer</h2>
+            <p class="subtitle">Ask natural-language questions across the indexed BBC News corpus (e.g., <em>"Summarize negative tech articles"</em>, <em>"What are the main topics?"</em>, or <em>"Analyze sentiment on politics"</em>).</p>
+            <div class="chat-box">
+                <div id="chatHistory" class="chat-history">
+                    <div class="bot-msg">Hello! Ask me to search, summarize, analyze sentiment, or list discovered topics across the news corpus.</div>
+                </div>
+                <div class="chat-input-row">
+                    <input type="text" id="queryInput" placeholder="Ask NewsBot 2.0 a question..." />
+                    <button type="button" class="btn btn-primary" onclick="sendQuery()">Ask</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>ITAI 2373 Final Capstone &bull; Built by Dana Bolden</p>
+    </footer>
+</div>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

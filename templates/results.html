@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Results - NewsBot 2.0</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Article Intelligence Report</h1>
+        <p>Complete Multi-Module NLP Breakdown</p>
+    </header>
+
+    <main>
+        <!-- Language & Stats Row -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">{{ result.classification.primary_category | upper }}</div>
+                <div class="stat-label">Category ({{ (result.classification.confidence * 100) | round(1) }}% conf.)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ result.sentiment.label }}</div>
+                <div class="stat-label">Sentiment ({{ result.sentiment.compound }})</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ result.language.language_name }}</div>
+                <div class="stat-label">{% if result.language.was_translated %}Auto-Translated{% else %}Source Language{% endif %}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ result.statistics.word_count }}</div>
+                <div class="stat-label">Words Analyzed</div>
+            </div>
+        </div>
+
+        <!-- Executive Summary & Headline -->
+        <section class="results-section">
+            <h2>Executive Summary &amp; Key Takeaway</h2>
+            <p class="headline-box"><strong>Generated Headline:</strong> {{ result.summary.headline }}</p>
+            <p class="summary-text">{{ result.summary.summary }}</p>
+            <small>Compression Ratio: {{ (result.summary.compression_ratio * 100) | round(1) }}% &bull; Method: {{ result.summary.method }}</small>
+        </section>
+
+        <!-- Category Probabilities & Key Terms -->
+        <section class="results-section">
+            <h2>Classification &amp; Driving Keywords</h2>
+            <div class="prob-list">
+                {% for cat, prob in result.classification.all_probabilities.items() %}
+                <div class="prob-row">
+                    <span>{{ cat | capitalize }}</span>
+                    <div class="bar-wrap"><div class="bar-fill" style="width: {{ (prob * 100) | round(1) }}%;"></div></div>
+                    <span>{{ (prob * 100) | round(1) }}%</span>
+                </div>
+                {% endfor %}
+            </div>
+            <p style="margin-top: 12px;"><strong>Top TF-IDF Terms:</strong> {{ result.classification.key_terms | join(', ') }}</p>
+        </section>
+
+        <!-- Latent LDA Topics -->
+        <section class="results-section">
+            <h2>Discovered Latent Topics (LDA)</h2>
+            <ul>
+                {% for topic in result.topics %}
+                <li><strong>{{ topic.label }}</strong> — Relevance Weight: {{ (topic.weight * 100) | round(1) }}%</li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        <!-- Sentiment Breakdown -->
+        <section class="results-section">
+            <h2>Sentiment &amp; Emotional Tone</h2>
+            <p><strong>Emotional Tone:</strong> {{ result.sentiment.emotional_tone }}</p>
+            {% if result.sentiment.most_positive_sentence %}
+            <p><strong>Strongest Positive Signal:</strong> "{{ result.sentiment.most_positive_sentence }}"</p>
+            {% endif %}
+            {% if result.sentiment.most_negative_sentence %}
+            <p><strong>Strongest Critical Signal:</strong> "{{ result.sentiment.most_negative_sentence }}"</p>
+            {% endif %}
+        </section>
+
+        <!-- Named Entities & Relationships -->
+        <section class="results-section">
+            <h2>Named Entities &amp; Extracted Relationships</h2>
+            {% if result.entities %}
+            <div class="entities-grid">
+                {% for ent in result.entities %}
+                <div class="entity-card">
+                    <div class="entity-text">{{ ent.text }}</div>
+                    <span class="entity-label">{{ ent.label }}</span>
+                    <div class="entity-description">{{ ent.description }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p>No named entities detected.</p>
+            {% endif %}
+
+            {% if result.relationships %}
+            <h3 style="margin-top: 20px;">Subject &rarr; Action &rarr; Object Triples</h3>
+            <ul>
+                {% for rel in result.relationships %}
+                <li><strong>{{ rel.subject }}</strong> &rarr; <em>{{ rel.action }}</em> &rarr; {{ rel.object }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </section>
+
+        <!-- Semantically Similar Corpus Articles -->
+        <section class="results-section">
+            <h2>Semantically Related Corpus Articles</h2>
+            {% for sim in result.similar_articles %}
+            <div class="sim-card">
+                <span class="entity-label">{{ sim.metadata.category | upper }}</span>
+                <span class="sim-score">Similarity: {{ (sim.similarity * 100) | round(1) }}%</span>
+                <p>{{ sim.text_preview }}</p>
+            </div>
+            {% endfor %}
+        </section>
+
+        <div class="action-buttons">
+            <a href="/" class="btn btn-primary">Analyze Another Article</a>
+            <button onclick="downloadResults()" class="btn btn-secondary">Download JSON Report</button>
+        </div>
+    </main>
+</div>
+
+<script>
+    const analysisResults = {{ result | tojson }};
+    const originalText = {{ original_text | tojson }};
+</script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
